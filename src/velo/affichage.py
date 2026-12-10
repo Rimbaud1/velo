@@ -1,4 +1,4 @@
-"""Affichage commun à status, favorites, alerts et au tableau de bord."""
+"""Affichage des commandes status, favorites et alerts."""
 
 from datetime import datetime
 
@@ -29,21 +29,8 @@ def afficher_status(nom: str, date: int, etats: list[dict]) -> None:
     print(f"              taux de remplissage {r['taux']} %")
 
 
-def variation(valeur: int, avant: int | None) -> str:
-    """Renvoie la valeur et son évolution : "4 (+2)", "3 (-1)" ou "5"."""
-    if avant is None or valeur == avant:
-        return str(valeur)
-    return f"{valeur} ({valeur - avant:+d})"
-
-
-def afficher_favoris(
-    favoris: list[str], etats: list[dict], noms: dict[str, str], precedent: dict | None = None
-) -> None:
-    """Affiche l'état des favoris.
-
-    Avec ``precedent`` (états de la mise à jour d'avant, par identifiant),
-    l'évolution des vélos et des places est affichée (tableau de bord).
-    """
+def afficher_favoris(favoris: list[str], etats: list[dict], noms: dict[str, str]) -> None:
+    """Affiche l'état des favoris."""
     etats_par_id = {etat["id"]: etat for etat in etats}
     largeur = max(6, *(len(station_id) + 2 for station_id in favoris))
     print(f"{'ID':<{largeur}}{'Station':<30}{'Vélos':>10}{'Places':>10}")
@@ -53,10 +40,10 @@ def afficher_favoris(
         if etat is None:
             print(f"{station_id:<{largeur}}{nom:<30}  pas de données")
             continue
-        avant = (precedent or {}).get(station_id)
-        velos = variation(etat["velos"], avant["velos"] if avant else None)
-        places = variation(etat["places"], avant["places"] if avant else None)
-        print(f"{station_id:<{largeur}}{nom:<30}{velos:>10}{places:>10}   {etat_en_texte(etat)}")
+        print(
+            f"{station_id:<{largeur}}{nom:<30}{etat['velos']:>10}{etat['places']:>10}"
+            f"   {etat_en_texte(etat)}"
+        )
 
 
 def afficher_alertes(

@@ -112,18 +112,20 @@ velo dashboard
 velo dashboard --refresh 60
 ```
 
-Écran mis à jour tout seul (60 secondes minimum). À chaque mise à jour, le
-terminal est effacé et l'outil réaffiche, avec les mêmes fonctions
-(`affichage.py`) :
+Écran mis à jour tout seul (60 secondes minimum), avec Rich :
 
-- le résumé de `velo status` (réseau, date des données, chiffres) ;
-- les favoris, avec l'évolution depuis la mise à jour précédente :
-  `4 (+2)` veut dire 4 vélos, 2 de plus qu'avant ;
-- les alertes de `velo alerts`.
+- en-tête : réseau, date des données, temps avant la prochaine mise à jour ;
+- quatre cartes : stations en service, vélos, places, taux de remplissage
+  (avec une barre) ;
+- favoris, avec l'évolution depuis la mise à jour précédente
+  (`▲2` en vert, `▼1` en rouge) et leur état en couleur ;
+- trois colonnes d'alertes (hors service, vide, pleine), les cas les plus
+  graves en premier, 8 stations au plus par colonne pour que l'écran tienne
+  dans le terminal (`velo alerts` donne la liste complète).
 
-La dernière ligne affiche le temps avant la prochaine mise à jour.
 En cas d'erreur réseau, les dernières données restent affichées avec un
-avertissement. On quitte avec Ctrl+C.
+avertissement. On quitte avec Ctrl+C. Le code est dans `dashboard.py` et
+réutilise les calculs de `velo status`, `velo favorites` et `velo alerts`.
 
 ### velo collect
 

@@ -4,9 +4,11 @@ import json
 import time
 from urllib.error import URLError
 
+from rich.console import Console
+
 from velo.cli import main
 from velo.config import charger_config, creer_config, dossier_reseau
-from velo.dashboard import afficher_ecran, mettre_a_jour
+from velo.dashboard import construire_dashboard, mettre_a_jour
 
 DATE = 1_763_500_000
 
@@ -159,7 +161,7 @@ def test_history_et_query(capsys, monkeypatch) -> None:
     assert "12 ?" not in sortie
 
 
-def test_dashboard(capsys, monkeypatch) -> None:
+def test_dashboard(monkeypatch) -> None:
     memo = {"etats": [etat("1", 2, 5)], "date": DATE, "precedent": {}, "erreur": None}
     monkeypatch.setattr("velo.dashboard.etat_des_stations", lambda url: (DATE, [etat("1", 4, 3)]))
     mettre_a_jour("http://x/gbfs.json", memo)
@@ -169,11 +171,15 @@ def test_dashboard(capsys, monkeypatch) -> None:
 
     monkeypatch.setattr("velo.dashboard.etat_des_stations", panne)
     mettre_a_jour("http://x/gbfs.json", memo)
-    afficher_ecran(charger_config(), memo, ["1"], {"1": "Gare"})
-    sortie = capsys.readouterr().out
-    assert "dernières données conservées" in sortie
-    assert "4 (+2)" in sortie and "3 (-2)" in sortie
-    assert "en service 1 / 1" in sortie
+    ecran = construire_dashboard("V'Lille", 60, memo, ["1"], {"1": "Gare"}, 2, 2)
+    console = Console(width=120, color_system=None)
+    with console.capture() as capture:
+        console.print(ecran)
+    texte = capture.get()
+    assert "dernières données conservées" in texte
+    assert "mise à jour dans 60 s" in texte
+    assert "4 ▲2" in texte and "3 ▼2" in texte
+    assert "1 / 1" in texte
 
 
 def faux_telechargement(url: str, dossier) -> int:
