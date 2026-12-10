@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environnement uv
+.venv/
+
+# Outils
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Fichiers créés par velo init (config, flux GBFS, historique)
+config.yaml
+system_information.json
+station_information.json
+vehicle_types.json
+history/
+*.log
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Notes personnelles (non rendues)
+docs/
